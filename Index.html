@@ -1,0 +1,1796 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Rutina &amp; Puntos — Pareja</title>
+
+  <!-- Etiquetas PWA para iOS / Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rutina Pareja" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="description" content="Rutina diaria y semanal compartida con sistema de puntos para Brandon y Yoanela." />
+
+  <!-- Tipografía Inter + Tailwind CSS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#0a0a0c',
+            bgCard: '#121216',
+            bgElevated: '#1c1c22',
+            borderSubtle: 'rgba(255, 255, 255, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    .safe-top-pad {
+      padding-top: max(12px, var(--safe-top));
+    }
+
+    .safe-bottom-pad {
+      padding-bottom: max(12px, var(--safe-bottom));
+    }
+
+    .main-bottom-space {
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    .glass-bar {
+      background: rgba(18, 18, 22, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .task-card {
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .task-card:active {
+      transform: scale(0.985);
+    }
+
+    .progress-fill {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes floatPts {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      25% { opacity: 1; transform: translateY(-6px) scale(1.06); }
+      100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
+    }
+    .points-pop {
+      animation: floatPts 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel {
+      animation: tabEnter 0.22s ease forwards;
+    }
+
+    /* Animaciones de la mascota cerdito (sin fondo) */
+    @keyframes pigBodyBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes pigBarLift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pigSweatPulse {
+      0%, 100% { opacity: 0.9; transform: translateY(0px) scale(1); }
+      50% { opacity: 0.4; transform: translateY(2.5px) scale(0.88); }
+    }
+    .pig-body {
+      animation: pigBodyBounce 1.8s ease-in-out infinite;
+      transform-origin: 60px 92px;
+    }
+    .pig-barbell {
+      animation: pigBarLift 1.8s ease-in-out infinite;
+      transform-origin: 60px 44px;
+    }
+    .pig-sweat {
+      animation: pigSweatPulse 1.5s ease-in-out infinite;
+      transform-origin: 42px 34px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bgBase text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Contenedor principal -->
+  <div class="mx-auto flex min-h-screen max-w-2xl flex-col px-4 main-bottom-space">
+
+    <!-- HEADER SUPERIOR FIJO -->
+    <header class="sticky top-0 z-30 -mx-4 mb-4 glass-bar border-b border-borderSubtle px-4 pb-3 safe-top-pad">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30">
+            <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="truncate text-sm font-bold tracking-tight text-white">Rutina &amp; Puntos</h1>
+            <p class="truncate text-[10px] font-medium text-zinc-400">Modo pareja · sincronizable</p>
+          </div>
+        </div>
+
+        <!-- Selector de perfil Brandon / Yoanela -->
+        <div class="flex items-center rounded-full border border-borderSubtle bg-bgElevated p-0.5" role="group" aria-label="Cambiar perfil">
+          <button type="button" data-profile="brandon" class="profile-btn rounded-full px-3 py-1.5 text-xs font-bold transition">Brandon</button>
+          <button type="button" data-profile="yoanela" class="profile-btn rounded-full px-3 py-1.5 text-xs font-semibold transition">Yoanela</button>
+        </div>
+      </div>
+
+      <!-- KPIs compactos -->
+      <div class="mt-3 rounded-2xl border border-borderSubtle bg-bgCard px-3.5 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="hdrLevelBadge" class="inline-flex items-center gap-1.5 rounded-full border border-borderSubtle bg-bgElevated px-2.5 py-0.5 text-[11px] font-semibold text-zinc-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>
+              Nivel 1
+            </span>
+            <span id="hdrStreakBadge" class="inline-flex items-center gap-1 rounded-full border border-orange-500/25 bg-orange-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-orange-300">
+              🔥 0 días
+            </span>
+            <span id="hdrPenaltyBadge" class="hidden inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
+              -50 pts penalización
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-1">
+            <span id="hdrTotalPts" class="text-xl font-extrabold tabular-nums tracking-tight text-white">0</span>
+            <span class="text-[11px] font-semibold text-emerald-400">pts</span>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <div class="mb-1 flex items-center justify-between text-[11px]">
+            <span id="hdrDayLabel" class="font-medium text-zinc-400">Hoy: 0 / 0 pts</span>
+            <span id="hdrDayPct" class="font-semibold tabular-nums text-emerald-400">0%</span>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-bgElevated">
+            <div id="hdrDayBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-500 to-blue-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1">
+
+      <!-- TAB 1: HOY -->
+      <section id="tab-hoy" class="tab-panel space-y-3.5">
+        <!-- Selector L-D -->
+        <div id="daySelector" class="grid grid-cols-7 gap-1.5"></div>
+
+        <!-- Tarjeta resumen del día + cerdito animado sin fondo -->
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-borderSubtle bg-bgCard px-4 py-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="selectedDayTitle" class="text-base font-bold text-white">Lunes</h2>
+              <span id="activeProfileChip" class="rounded-md border border-borderSubtle bg-bgElevated px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">Brandon</span>
+            </div>
+            <p id="selectedDaySub" class="mt-0.5 text-xs text-zinc-400">0 de 0 completadas · 0 pts</p>
+
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <button id="toggleBaseBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-borderSubtle bg-bgElevated px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition active:scale-95">
+                <span id="toggleBaseDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                <span id="toggleBaseText">Todo visible</span>
+              </button>
+              <button id="openAddModalBtn" type="button" class="inline-flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition active:scale-95 hover:bg-emerald-500/25">
+                + Extra
+              </button>
+            </div>
+          </div>
+
+          <!-- Mascota cerdito SVG inline (sin fondo ni borde) -->
+          <div id="piggyMascot" class="flex shrink-0 items-center justify-center pr-1"></div>
+        </div>
+
+        <!-- Lista de actividades -->
+        <div id="dayTaskList" class="space-y-2.5"></div>
+
+        <!-- Pie rápido -->
+        <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-zinc-500">
+          <span>Guardado automático en tu dispositivo</span>
+          <button id="clearDayBtn" type="button" class="font-medium text-zinc-400 transition hover:text-rose-400">
+            Desmarcar día
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SEMANA -->
+      <section id="tab-semana" class="tab-panel hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Vista semanal</h2>
+            <p id="weekSub" class="text-xs text-zinc-400">Resumen semanal · toca un día para editar</p>
+          </div>
+          <span id="weekTotalChip" class="rounded-full border border-borderSubtle bg-bgCard px-3 py-1 text-xs font-semibold tabular-nums text-zinc-200">
+            0 / 0 pts
+          </span>
+        </div>
+
+        <div id="weekPenaltyBanner" class="rounded-2xl border border-borderSubtle bg-bgCard px-3.5 py-2.5 text-xs"></div>
+        <div id="weekList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: PAREJA -->
+      <section id="tab-pareja" class="tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Dashboard de Pareja</h2>
+            <p class="text-xs text-zinc-400">Brandon &amp; Yoanela · avance compartido</p>
+          </div>
+          <span id="cplCombinedBadge" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold tabular-nums text-emerald-300">
+            0 pts juntos
+          </span>
+        </div>
+
+        <!-- Comparativa cara a cara -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Brandon</span>
+              <span id="cplBrandonStreak" class="text-[11px] font-medium text-orange-300">🔥 0d</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="cplBrandonPts" class="text-2xl font-extrabold tabular-nums text-white">0</span>
+              <span class="text-xs text-zinc-400">pts</span>
+            </div>
+            <div id="cplBrandonPct" class="mt-1 text-[11px] text-zinc-400">0% de la semana</div>
+            <div id="cplBrandonPenalty" class="mt-1.5 text-[10px] font-semibold"></div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bgElevated">
+              <div id="cplBrandonBar" class="progress-fill h-full rounded-full bg-blue-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-purple-400">Yoanela</span>
+              <span id="cplYoanelaStreak" class="text-[11px] font-medium text-orange-300">🔥 0d</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="cplYoanelaPts" class="text-2xl font-extrabold tabular-nums text-white">0</span>
+              <span class="text-xs text-zinc-400">pts</span>
+            </div>
+            <div id="cplYoanelaPct" class="mt-1 text-[11px] text-zinc-400">0% de la semana</div>
+            <div id="cplYoanelaPenalty" class="mt-1.5 text-[10px] font-semibold"></div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bgElevated">
+              <div id="cplYoanelaBar" class="progress-fill h-full rounded-full bg-purple-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico por día -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Comparativa por día</h3>
+            <div class="flex items-center gap-3 text-[11px]">
+              <span class="flex items-center gap-1 text-zinc-300"><span class="h-2 w-2 rounded-full bg-blue-500"></span> Brandon</span>
+              <span class="flex items-center gap-1 text-zinc-300"><span class="h-2 w-2 rounded-full bg-purple-500"></span> Yoanela</span>
+            </div>
+          </div>
+          <div id="cplDailyChart" class="mt-4 grid grid-cols-7 items-end gap-2 pt-2 h-28"></div>
+        </div>
+
+        <!-- Pendientes de hoy -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Pendientes clave de hoy</h3>
+            <p id="cplPendingDayLabel" class="text-[11px] text-zinc-400">Actividades por completar</p>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-xl border border-borderSubtle bg-bgElevated/60 p-3">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-300">Pendientes de Yoanela</span>
+                <span id="yoanelaPendingCount" class="text-[10px] font-semibold text-zinc-400">0</span>
+              </div>
+              <div id="yoanelaPendingList" class="space-y-1.5"></div>
+            </div>
+            <div class="rounded-xl border border-borderSubtle bg-bgElevated/60 p-3">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-xs font-bold text-blue-300">Pendientes de Brandon</span>
+                <span id="brandonPendingCount" class="text-[10px] font-semibold text-zinc-400">0</span>
+              </div>
+              <div id="brandonPendingList" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compartir / Sincronizar -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Sincronización y Compartir</h3>
+            <p class="text-xs text-zinc-400">Envía el resumen por WhatsApp o transfiere los datos mediante código.</p>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button id="copyWhatsAppBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-3.5 py-2.5 text-xs font-bold text-black transition active:scale-95 hover:bg-emerald-400">
+              <span>📲</span>
+              <span>Copiar resumen WhatsApp</span>
+            </button>
+            <button id="openSyncModalBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-borderSubtle bg-bgElevated px-3.5 py-2.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-zinc-700/70">
+              <span>🔄</span>
+              <span>Exportar / Importar código</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Guía Safari iPhone -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgElevated/40 p-4">
+          <div class="flex items-start gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/15 text-blue-400">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V3m0 0l-4 4m4-4l4 4" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white">Instalar en iPhone (Safari)</h4>
+              <p class="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Abre el enlace de GitHub Pages en <strong class="text-zinc-200">Safari</strong>, toca el botón <strong class="text-zinc-200">Compartir</strong> (icono con flecha arriba) y elige <strong class="text-zinc-200">«Agregar a pantalla de inicio»</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROGRESO -->
+      <section id="tab-progreso" class="tab-panel hidden space-y-4">
+        <!-- Nivel -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p id="progProfileLabel" class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Progreso de Brandon</p>
+              <h2 id="progLevelTitle" class="mt-0.5 text-lg font-bold text-white">Nivel 1: Inicio Constante</h2>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-xl">
+              🏆
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="mb-1 flex items-center justify-between text-xs text-zinc-400">
+              <span id="progLevelText">0 / 250 pts</span>
+              <span id="progLevelPct" class="font-semibold tabular-nums text-white">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-bgElevated">
+              <div id="progLevelBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-purple-500 via-blue-500 to-emerald-400" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose penalización semanal -->
+        <div id="progPointsBreakdown" class="space-y-2 rounded-2xl border border-borderSubtle bg-bgCard p-4 text-xs"></div>
+
+        <!-- Puntos por categoría -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+          <h3 class="text-sm font-bold text-white">Puntos por categoría</h3>
+          <p class="mt-0.5 text-xs text-zinc-400">Distribución de los puntos acumulados esta semana.</p>
+          <div id="categoryBreakdown" class="mt-4 space-y-3"></div>
+        </div>
+
+        <!-- Recompensas personales -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Recompensas personales</h3>
+              <p class="mt-0.5 text-xs text-zinc-400">Según los puntos netos de <span id="personalRewardName">Brandon</span>.</p>
+            </div>
+            <span id="personalRewardPts" class="text-xs font-bold tabular-nums text-blue-400">0 pts</span>
+          </div>
+          <div id="personalRewardsList" class="mt-3.5 space-y-2.5"></div>
+        </div>
+
+        <!-- Recompensas en pareja -->
+        <div class="rounded-2xl border border-borderSubtle bg-bgCard p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Recompensas en pareja</h3>
+              <p class="mt-0.5 text-xs text-zinc-400">Puntos netos combinados (Brandon + Yoanela).</p>
+            </div>
+            <span id="coupleRewardPts" class="text-xs font-bold tabular-nums text-emerald-400">0 pts</span>
+          </div>
+          <div id="coupleRewardsList" class="mt-3.5 space-y-2.5"></div>
+        </div>
+
+        <!-- Reinicio -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-borderSubtle bg-bgCard/60 px-4 py-3">
+          <span class="text-xs text-zinc-400">Reiniciar progreso de <strong id="resetTargetName" class="text-zinc-200">Brandon</strong></span>
+          <button id="resetProfileBtn" type="button" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition active:scale-95 hover:bg-rose-500/20">
+            Reiniciar semana
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+  <nav class="fixed inset-x-0 bottom-0 z-40 glass-bar border-t border-borderSubtle safe-bottom-pad" aria-label="Navegación principal">
+    <div class="mx-auto grid max-w-2xl grid-cols-4 px-2 pt-2">
+      <button type="button" data-tab="hoy" class="nav-btn flex flex-col items-center gap-1 py-1 text-[10px] font-semibold transition text-emerald-400">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Hoy</span>
+      </button>
+      <button type="button" data-tab="semana" class="nav-btn flex flex-col items-center gap-1 py-1 text-[10px] font-semibold transition text-zinc-400">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Semana</span>
+      </button>
+      <button type="button" data-tab="pareja" class="nav-btn flex flex-col items-center gap-1 py-1 text-[10px] font-semibold transition text-zinc-400">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Pareja</span>
+      </button>
+      <button type="button" data-tab="progreso" class="nav-btn flex flex-col items-center gap-1 py-1 text-[10px] font-semibold transition text-zinc-400">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>Progreso</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: AGREGAR ACTIVIDAD EXTRA -->
+  <div id="addTaskModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl border border-borderSubtle bg-bgCard p-5 shadow-2xl sm:rounded-2xl safe-bottom-pad">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Nueva actividad</h3>
+        <button id="closeAddModalBtn" type="button" class="rounded-lg p-1 text-zinc-400 hover:bg-bgElevated hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="addTaskForm" class="mt-4 space-y-3">
+        <div>
+          <label for="extraTitle" class="mb-1 block text-xs font-medium text-zinc-300">Actividad</label>
+          <input id="extraTitle" type="text" required maxlength="60" placeholder="Ej. Leer 20 páginas, caminar..." class="w-full rounded-xl border border-borderSubtle bg-bgElevated px-3 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="extraTime" class="mb-1 block text-xs font-medium text-zinc-300">Horario</label>
+            <input id="extraTime" type="text" maxlength="25" placeholder="Ej. 20:30" class="w-full rounded-xl border border-borderSubtle bg-bgElevated px-3 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="extraPoints" class="mb-1 block text-xs font-medium text-zinc-300">Puntos</label>
+            <input id="extraPoints" type="number" min="5" max="100" step="5" value="20" required class="w-full rounded-xl border border-borderSubtle bg-bgElevated px-3 py-2.5 text-sm text-white outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label for="extraCategory" class="mb-1 block text-xs font-medium text-zinc-300">Categoría</label>
+          <select id="extraCategory" class="w-full rounded-xl border border-borderSubtle bg-bgElevated px-3 py-2.5 text-sm text-white outline-none focus:border-emerald-500">
+            <option value="Familia">Familia / Ocio / Hogar</option>
+            <option value="Inglés">Inglés</option>
+            <option value="Deporte">Deporte / Fuerza / Fútbol</option>
+            <option value="Proyecto">Proyecto personal</option>
+            <option value="Base">Rutina base / Trabajo / Finanzas</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelAddModalBtn" type="button" class="rounded-xl border border-borderSubtle px-4 py-2 text-xs font-semibold text-zinc-300 hover:bg-bgElevated">Cancelar</button>
+          <button type="submit" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-black hover:bg-emerald-400">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORTAR / IMPORTAR CÓDIGO -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl border border-borderSubtle bg-bgCard p-5 shadow-2xl sm:rounded-2xl safe-bottom-pad">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Sincronizar dispositivos</h3>
+        <button id="closeSyncModalBtn" type="button" class="rounded-lg p-1 text-zinc-400 hover:bg-bgElevated hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="mt-1.5 text-xs text-zinc-400">Copia tu código para enviarlo por WhatsApp o pega el código de tu pareja para importar su progreso.</p>
+      <textarea id="syncCodeArea" rows="4" class="mt-3 w-full rounded-xl border border-borderSubtle bg-bgElevated p-3 font-mono text-[11px] text-zinc-200 outline-none focus:border-emerald-500" placeholder="Pega aquí el código..."></textarea>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button id="exportCodeBtn" type="button" class="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-black hover:bg-emerald-400">Copiar mi código</button>
+        <button id="importCodeBtn" type="button" class="rounded-xl border border-borderSubtle bg-bgElevated px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-700/70">Importar código</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-borderSubtle bg-bgCard p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">¿Confirmar acción?</h3>
+      <p id="confirmMessage" class="mt-1.5 text-xs text-zinc-400">Esta acción modificará tus datos guardados.</p>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="rounded-xl border border-borderSubtle px-4 py-2 text-xs font-semibold text-zinc-300 hover:bg-bgElevated">Cancelar</button>
+        <button id="confirmAcceptBtn" type="button" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 -translate-y-2 opacity-0 transition-all duration-200">
+    <div class="rounded-full border border-white/10 bg-bgElevated/95 px-4 py-2 text-xs font-semibold text-white shadow-2xl backdrop-blur">
+      <span id="toastText">Listo</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y DATOS
+    // =========================================================================
+    const STORAGE_KEY = 'rutina_puntos_pareja_v2';
+
+    const CATEGORIES = {
+      Base:     { label: 'Rutina / Trabajo',  color: '#64748b', bg: 'rgba(100, 116, 139, 0.16)' },
+      Inglés:   { label: 'Inglés',            color: '#a855f7', bg: 'rgba(168, 85, 247, 0.14)'  },
+      Familia:  { label: 'Familia / Hogar',   color: '#22c55e', bg: 'rgba(34, 197, 94, 0.14)'   },
+      Deporte:  { label: 'Deporte / Fuerza',  color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.14)'  },
+      Proyecto: { label: 'Proyecto personal', color: '#f97316', bg: 'rgba(249, 115, 22, 0.14)'  },
+    };
+
+    const TRANSPORT_OPTIONS = [
+      { key: 'leer', label: 'Leer', points: 20 },
+      { key: 'compartir_ocio', label: 'Compartir ocio', points: 15 },
+      { key: 'ocio', label: 'Ocio', points: 8 },
+    ];
+
+    const BREAKFAST_OPTIONS = [
+      { key: 'desayuno', label: 'Desayuno', points: 5 },
+      { key: 'ayuno', label: 'Ayuno', points: 10 },
+    ];
+
+    const YOANELA_PROJECT_OPTIONS = [
+      'Avance de tesis',
+      'Aprender a cocinar algo nuevo',
+      'Aprender a bailar',
+    ];
+
+    const DAYS = [
+      { key: 'lunes',     short: 'L', name: 'Lunes',     isWeekday: true  },
+      { key: 'martes',    short: 'M', name: 'Martes',    isWeekday: true  },
+      { key: 'miercoles', short: 'X', name: 'Miércoles', isWeekday: true  },
+      { key: 'jueves',    short: 'J', name: 'Jueves',    isWeekday: true  },
+      { key: 'viernes',   short: 'V', name: 'Viernes',   isWeekday: true  },
+      { key: 'sabado',    short: 'S', name: 'Sábado',    isWeekday: false },
+      { key: 'domingo',   short: 'D', name: 'Domingo',   isWeekday: false },
+    ];
+
+    // Rutina base común (Lunes a Viernes)
+    const BASE_MORNING_WORK = [
+      { id: 'b1', time: '05:30–06:00', title: 'Levantarse, aseo y preparación', category: 'Base', points: 10, isBase: true },
+      { id: 'b2', time: '06:00–07:00', title: 'Transporte',                     category: 'Base', points: 20, isBase: true, hasTransportOptions: true },
+      { id: 'b3', time: '07:00–09:15', title: 'Trabajo',                        category: 'Base', points: 20, isBase: true },
+      { id: 'b4', time: '09:15',       title: 'Desayuno / Ayuno',               category: 'Base', points: 5,  isBase: true, hasBreakfastOptions: true },
+      { id: 'b5', time: '09:15–12:40', title: 'Trabajo',                        category: 'Base', points: 20, isBase: true },
+      { id: 'b6', time: '12:40–13:25', title: 'Almuerzo y descanso',            category: 'Base', points: 15, isBase: true },
+      { id: 'b7', time: '13:25–17:00', title: 'Trabajo',                        category: 'Base', points: 20, isBase: true },
+      { id: 'b8', time: '17:00–18:15', title: 'Transporte, inglés y leer libro',category: 'Base', points: 20, isBase: true },
+    ];
+
+    // Distribución específica exacta por perfil
+    const WEEKLY_DATA = {
+      brandon: {
+        lunes: [
+          { id: 'br_lu1', time: '18:30–19:50', title: 'Inglés',                                    category: 'Inglés',  points: 40, isBase: false },
+          { id: 'br_lu2', time: '19:50–21:30', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'br_lu3', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'br_lu4', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        martes: [
+          { id: 'br_ma1', time: '18:15–19:15', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'br_ma2', time: '19:15–20:15', title: 'Entrenamiento de fuerza',                   category: 'Deporte', points: 40, isBase: false },
+          { id: 'br_ma3', time: '20:15–21:30', title: 'Familia',                                   category: 'Familia', points: 25, isBase: false },
+          { id: 'br_ma4', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'br_ma5', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        miercoles: [
+          { id: 'br_mi1', time: '18:30–19:50', title: 'Inglés',                                    category: 'Inglés',  points: 40, isBase: false },
+          { id: 'br_mi2', time: '19:50–21:30', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'br_mi3', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'br_mi4', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        jueves: [
+          { id: 'br_ju1', time: '18:15–19:15', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'br_ju2', time: '19:15–20:15', title: 'Entrenamiento de fuerza',                   category: 'Deporte', points: 40, isBase: false },
+          { id: 'br_ju3', time: '20:15–21:30', title: 'Familia',                                   category: 'Familia', points: 25, isBase: false },
+          { id: 'br_ju4', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'br_ju5', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        viernes: [
+          { id: 'br_vi1', time: '18:30–19:50', title: 'Inglés',                                    category: 'Inglés',  points: 40, isBase: false },
+          { id: 'br_vi2', time: '19:50–21:00', title: 'Familia',                                   category: 'Familia', points: 25, isBase: false },
+          { id: 'br_vi3', time: '21:00–22:30', title: 'Fútbol',                                    category: 'Deporte', points: 40, isBase: false },
+          { id: 'br_vi4', time: '22:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'br_vi5', time: '22:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        sabado: [
+          { id: 'br_sa1', time: '07:30–11:00',      title: 'Familia y tareas domésticas', category: 'Familia',  points: 30, isBase: false },
+          { id: 'br_sa2', time: '90 min acordados', title: 'Desarrollo de aplicación',    category: 'Proyecto', points: 60, isBase: false },
+          { id: 'br_sa3', time: 'Resto del día',    title: 'Familia y ocio',              category: 'Familia',  points: 25, isBase: false },
+        ],
+        domingo: [
+          { id: 'br_do1', time: '60 min acordados', title: 'Desarrollo de aplicación',      category: 'Proyecto', points: 50, isBase: false },
+          { id: 'br_do2', time: '30 min acordados', title: 'Revisión financiera en pareja', category: 'Base',     points: 40, isBase: false },
+          { id: 'br_do3', time: 'Resto del día',    title: 'Familia y descanso',            category: 'Familia',  points: 25, isBase: false },
+        ],
+      },
+      yoanela: {
+        lunes: [
+          { id: 'yo_lu1', time: '18:15–20:00', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_lu2', time: '20:00–21:20', title: 'Inglés',                                    category: 'Inglés',  points: 40, isBase: false },
+          { id: 'yo_lu3', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'yo_lu4', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        martes: [
+          { id: 'yo_ma1', time: '18:15–19:15', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_ma2', time: '19:15–20:15', title: 'Entrenamiento de fuerza',                   category: 'Deporte', points: 40, isBase: false },
+          { id: 'yo_ma3', time: '20:15–21:30', title: 'Familia',                                   category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_ma4', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'yo_ma5', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        miercoles: [
+          { id: 'yo_mi1', time: '18:15–20:00', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_mi2', time: '20:00–21:20', title: 'Inglés',                                    category: 'Inglés',  points: 40, isBase: false },
+          { id: 'yo_mi3', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'yo_mi4', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        jueves: [
+          { id: 'yo_ju1', time: '18:15–19:15', title: 'Familia y cena',                            category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_ju2', time: '19:15–20:15', title: 'Entrenamiento de fuerza',                   category: 'Deporte', points: 40, isBase: false },
+          { id: 'yo_ju3', time: '20:15–21:30', title: 'Familia',                                   category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_ju4', time: '21:30',       title: 'Desconexión digital y conexión con pareja', category: 'Base',    points: 20, isBase: true  },
+          { id: 'yo_ju5', time: '21:45',       title: 'Preparación para dormir',                   category: 'Base',    points: 15, isBase: true  },
+        ],
+        viernes: [
+          { id: 'yo_vi1', time: '18:15–20:00', title: 'Familia y cena',          category: 'Familia', points: 25, isBase: false },
+          { id: 'yo_vi2', time: '20:00–21:20', title: 'Inglés',                  category: 'Inglés',  points: 40, isBase: false },
+          { id: 'yo_vi3', time: '22:00',       title: 'Desconexión digital',     category: 'Base',    points: 10, isBase: true  },
+          { id: 'yo_vi4', time: '22:45',       title: 'Conexión con pareja',     category: 'Familia', points: 15, isBase: true  },
+          { id: 'yo_vi5', time: '23:00',       title: 'Preparación para dormir', category: 'Base',    points: 15, isBase: true  },
+        ],
+        sabado: [
+          { id: 'yo_sa0', time: '05:45–07:00',      title: 'Ir a correr con Lulú',        category: 'Deporte',  points: 40, isBase: false },
+          { id: 'yo_sa1', time: '07:30–11:00',      title: 'Familia y tareas domésticas', category: 'Familia',  points: 30, isBase: false },
+          { id: 'yo_sa2', time: '90 min acordados', title: 'Proyecto personal',           category: 'Proyecto', points: 60, isBase: false, swappable: true, slot: 'sabado' },
+          { id: 'yo_sa3', time: 'Resto del día',    title: 'Familia y ocio',              category: 'Familia',  points: 25, isBase: false },
+        ],
+        domingo: [
+          { id: 'yo_do1', time: '60 min acordados', title: 'Proyecto personal',             category: 'Proyecto', points: 50, isBase: false, swappable: true, slot: 'domingo' },
+          { id: 'yo_do2', time: '30 min acordados', title: 'Revisión financiera en pareja', category: 'Base',     points: 40, isBase: false },
+          { id: 'yo_do3', time: 'Resto del día',    title: 'Familia y descanso',            category: 'Familia',  points: 25, isBase: false },
+        ],
+      }
+    };
+
+    const LEVELS = [
+      { level: 1, name: 'Inicio Constante',   min: 0,    max: 250  },
+      { level: 2, name: 'En Ritmo',           min: 250,  max: 600  },
+      { level: 3, name: 'Disciplina Sólida',  min: 600,  max: 1000 },
+      { level: 4, name: 'Equipo Imparable',   min: 1000, max: 1500 },
+      { level: 5, name: 'Élite de la Rutina', min: 1500, max: 2200 },
+    ];
+
+    const PERSONAL_REWARDS = [
+      { id: 'pr_4500', points: 4500, icon: '🥤', title: 'Solicitar bebida favorita', desc: 'Meta personal: 4,500 pts.' },
+      { id: 'pr_7500', points: 7500, icon: '🍕', title: 'Pizza',                     desc: 'Meta personal: 7,500 pts.' },
+      { id: 'pr_9000', points: 9000, icon: '👕', title: 'Ropa nueva',                desc: 'Meta personal: 9,000 pts.' },
+    ];
+
+    const COUPLE_REWARDS = [
+      { id: 'cr_5000',   points: 15000,  icon: '🍗', title: 'Alitas',                     desc: 'Meta en pareja: 15,000 pts combinados.'  },
+      { id: 'cr_10000',  points: 20000,  icon: '🎬', title: 'Cine',                       desc: 'Meta en pareja: 20,000 pts combinados.'  },
+      { id: 'cr_15000',  points: 25000,  icon: '🛍️', title: 'Viaje al centro / compras',  desc: 'Meta en pareja: 25,000 pts combinados.'  },
+      { id: 'cr_28000',  points: 38000,  icon: '🚗', title: 'Viaje fuera de Aqp',         desc: 'Meta en pareja: 38,000 pts combinados.'  },
+      { id: 'cr_99000',  points: 99000,  icon: '🗺️', title: 'Viaje turístico (5D/4N)',    desc: 'Meta en pareja: 99,000 pts combinados.'  },
+      { id: 'cr_250000', points: 250000, icon: '✈️', title: 'Viaje al extranjero',        desc: 'Meta en pareja: 250,000 pts combinados.' },
+    ];
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA
+    // =========================================================================
+    function getTodayKey() {
+      const map = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+      return map[new Date().getDay()] || 'lunes';
+    }
+
+    function emptyProfileState() {
+      return {
+        completed: {},
+        extras: {},
+        transportChoices: {},
+        breakfastChoices: {},
+        claimedPersonalRewards: {},
+        customProjectTitles: {
+          sabado: 'Avance de tesis',
+          domingo: 'Aprender a cocinar algo nuevo',
+        }
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        activeProfile: 'brandon',
+        activeTab: 'hoy',
+        selectedDay: getTodayKey(),
+        showBaseRoutine: true,
+        claimedCoupleRewards: {},
+        profiles: {
+          brandon: emptyProfileState(),
+          yoanela: emptyProfileState(),
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createDefaultState(),
+          ...parsed,
+          profiles: {
+            brandon: { ...emptyProfileState(), ...(parsed.profiles && parsed.profiles.brandon ? parsed.profiles.brandon : {}) },
+            yoanela: { ...emptyProfileState(), ...(parsed.profiles && parsed.profiles.yoanela ? parsed.profiles.yoanela : {}) },
+          }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Sin cuota o modo privado
+      }
+    }
+
+    // =========================================================================
+    // LÓGICA DE TAREAS, PUNTOS Y PENALIZACIÓN SEMANAL
+    // =========================================================================
+    function getTasks(profileKey, dayKey) {
+      const dayObj = DAYS.find(d => d.key === dayKey);
+      const p = state.profiles[profileKey];
+      const specificRaw = (WEEKLY_DATA[profileKey] && WEEKLY_DATA[profileKey][dayKey]) ? WEEKLY_DATA[profileKey][dayKey] : [];
+      const specific = specificRaw.map(item => {
+        if (item.swappable && p.customProjectTitles && p.customProjectTitles[item.slot]) {
+          return { ...item, title: p.customProjectTitles[item.slot] };
+        }
+        return item;
+      });
+      const extras = (p.extras && p.extras[dayKey]) ? p.extras[dayKey] : [];
+
+      if (dayObj && dayObj.isWeekday) {
+        const morning = BASE_MORNING_WORK.map(t => {
+          if (t.hasTransportOptions) {
+            const key = (p.transportChoices && p.transportChoices[dayKey]) || 'leer';
+            const opt = TRANSPORT_OPTIONS.find(o => o.key === key) || TRANSPORT_OPTIONS[0];
+            return { ...t, selectedTransportKey: opt.key, points: opt.points, title: `Transporte · ${opt.label}` };
+          }
+          if (t.hasBreakfastOptions) {
+            const key = (p.breakfastChoices && p.breakfastChoices[dayKey]) || 'desayuno';
+            const opt = BREAKFAST_OPTIONS.find(o => o.key === key) || BREAKFAST_OPTIONS[0];
+            return { ...t, selectedBreakfastKey: opt.key, points: opt.points, title: opt.label };
+          }
+          return t;
+        });
+        return [...morning, ...specific, ...extras];
+      }
+
+      return [...specific, ...extras];
+    }
+
+    function isTaskDone(profileKey, dayKey, taskId) {
+      const comp = state.profiles[profileKey].completed;
+      return Boolean(comp && comp[dayKey] && comp[dayKey][taskId]);
+    }
+
+    function getDayStats(profileKey, dayKey) {
+      const tasks = getTasks(profileKey, dayKey);
+      let totalPts = 0;
+      let earnedPts = 0;
+      let doneCount = 0;
+      tasks.forEach(t => {
+        totalPts += t.points;
+        if (isTaskDone(profileKey, dayKey, t.id)) {
+          earnedPts += t.points;
+          doneCount++;
+        }
+      });
+      return { totalPts, earnedPts, doneCount, totalCount: tasks.length };
+    }
+
+    function getProfileStats(profileKey) {
+      let rawPts = 0;
+      let possiblePts = 0;
+      let streak = 0;
+      let totalTasks = 0;
+      let completedTasks = 0;
+      const byCategory = {};
+      Object.keys(CATEGORIES).forEach(k => { byCategory[k] = 0; });
+
+      DAYS.forEach(d => {
+        const tasks = getTasks(profileKey, d.key);
+        let activeDay = false;
+        tasks.forEach(t => {
+          totalTasks++;
+          possiblePts += t.points;
+          if (isTaskDone(profileKey, d.key, t.id)) {
+            activeDay = true;
+            completedTasks++;
+            rawPts += t.points;
+            byCategory[t.category] = (byCategory[t.category] || 0) + t.points;
+          }
+        });
+        if (activeDay) streak++;
+      });
+
+      const missedTasks = Math.max(0, totalTasks - completedTasks);
+      const hasPenalty = missedTasks >= 2;
+      const penalty = hasPenalty ? 50 : 0;
+      const totalPts = Math.max(0, rawPts - penalty);
+
+      return {
+        rawPts,
+        totalPts,
+        possiblePts,
+        streak,
+        totalTasks,
+        completedTasks,
+        missedTasks,
+        hasPenalty,
+        penalty,
+        byCategory
+      };
+    }
+
+    function getLevelInfo(pts) {
+      for (let i = LEVELS.length - 1; i >= 0; i--) {
+        if (pts >= LEVELS[i].min) return LEVELS[i];
+      }
+      return LEVELS[0];
+    }
+
+    // =========================================================================
+    // UTILIDADES UI: TOAST, POP DE PUNTOS, COPIAR, MODAL CONFIRMACIÓN
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2100);
+    }
+
+    function popPoints(el, pts) {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const div = document.createElement('div');
+      div.className = 'points-pop fixed z-50 text-sm font-extrabold text-emerald-400';
+      div.style.left = `${Math.min(window.innerWidth - 76, rect.right - 64)}px`;
+      div.style.top = `${Math.max(20, rect.top + 8)}px`;
+      div.textContent = `+${pts} pts`;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 950);
+    }
+
+    function legacyCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Selecciona y copia manualmente');
+      }
+      ta.remove();
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => legacyCopy(text, successMsg));
+      } else {
+        legacyCopy(text, successMsg);
+      }
+    }
+
+    let confirmCb = null;
+    function openConfirm(title, message, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCb = cb;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCb = null;
+    }
+
+    // =========================================================================
+    // MASCOTA CERDITO SVG INLINE (SIN FONDO, SIN POLO, INICIAL DIRECTA)
+    // =========================================================================
+    function renderPiggyMascot() {
+      const container = document.getElementById('piggyMascot');
+      if (!container) return;
+
+      const isBrandon = state.activeProfile === 'brandon';
+      const initial = isBrandon ? 'B' : 'Y';
+      const scaleVal = isBrandon ? 'scale(1.1)' : 'scale(1)';
+
+      container.innerHTML = `
+        <svg
+          width="82"
+          height="82"
+          viewBox="0 0 120 112"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style="transform: ${scaleVal}; transform-origin: center center; transition: transform 0.25s ease;"
+          aria-label="Cerdito animado ${isBrandon ? 'Brandon' : 'Yoanela'}"
+        >
+          <!-- Barra metálica y discos (por detrás de la cabeza) -->
+          <g class="pig-barbell">
+            <!-- Barra -->
+            <rect x="14" y="42" width="92" height="5" rx="2.5" fill="#7c8594" stroke="#474d59" stroke-width="1.6" />
+            <!-- Disco izquierdo -->
+            <rect x="9" y="30" width="8" height="29" rx="3" fill="#6b7280" stroke="#374151" stroke-width="1.8" />
+            <rect x="17" y="33" width="6" height="23" rx="2.5" fill="#8b929e" stroke="#374151" stroke-width="1.8" />
+            <line x1="12" y1="34" x2="12" y2="55" stroke="#9ca3af" stroke-width="1.2" stroke-linecap="round" />
+            <!-- Disco derecho -->
+            <rect x="97" y="33" width="6" height="23" rx="2.5" fill="#8b929e" stroke="#374151" stroke-width="1.8" />
+            <rect x="103" y="30" width="8" height="29" rx="3" fill="#6b7280" stroke="#374151" stroke-width="1.8" />
+            <line x1="106" y1="34" x2="106" y2="55" stroke="#9ca3af" stroke-width="1.2" stroke-linecap="round" />
+          </g>
+
+          <!-- Cuerpo y cabeza -->
+          <g class="pig-body">
+            <!-- Brazo izquierdo -->
+            <path d="M40 65 C30 62, 24 52, 27 42 C29 38, 35 40, 35 45 C35 51, 39 55, 45 57 Z" fill="#f7d1da" stroke="#6e2b44" stroke-width="2.4" stroke-linejoin="round" />
+            <!-- Brazo derecho -->
+            <path d="M80 65 C90 62, 96 52, 93 42 C91 38, 85 40, 85 45 C85 51, 81 55, 75 57 Z" fill="#f7d1da" stroke="#6e2b44" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Torso gordito + piernas cortas -->
+            <path d="M41 59 C36 68, 35 84, 39 95 C41 101, 50 101, 52 94 L55 86 C57 82, 63 82, 65 86 L68 94 C70 101, 79 101, 81 95 C85 84, 84 68, 79 59 Z" fill="#f7d1da" stroke="#6e2b44" stroke-width="2.5" stroke-linejoin="round" />
+
+            <!-- Inicial grande sin fondo directamente en la barriga -->
+            <text
+              x="60"
+              y="76"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              fill="#6e2b44"
+              font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif"
+              font-size="18"
+              font-weight="800"
+            >${initial}</text>
+
+            <!-- Cabeza chibi ancha -->
+            <ellipse cx="60" cy="40" rx="28" ry="22" fill="#f7d1da" stroke="#6e2b44" stroke-width="2.5" />
+
+            <!-- Oreja izquierda caída -->
+            <path d="M37 23 C28 21, 25 32, 31 38 C35 42, 41 37, 40 31 Z" fill="#f4bfd0" stroke="#6e2b44" stroke-width="2.3" stroke-linejoin="round" />
+            <!-- Oreja derecha caída -->
+            <path d="M83 23 C92 21, 95 32, 89 38 C85 42, 79 37, 80 31 Z" fill="#f4bfd0" stroke="#6e2b44" stroke-width="2.3" stroke-linejoin="round" />
+
+            <!-- Gota de sudor cian animada -->
+            <path class="pig-sweat" d="M43 22 C43 22, 38 30, 38 33 C38 36, 40.2 38, 43 38 C45.8 38, 48 36, 48 33 C48 30, 43 22, 43 22 Z" fill="#5ce1ff" stroke="#1e7d9b" stroke-width="1.3" />
+
+            <!-- Ojo izquierdo inclinado con brillo doble -->
+            <ellipse cx="48" cy="42" rx="5.5" ry="6" transform="rotate(-12 48 42)" fill="#4a1d2f" />
+            <circle cx="46.2" cy="39.5" r="2.2" fill="#ffffff" />
+            <circle cx="50.5" cy="43.5" r="1.1" fill="#ffffff" />
+
+            <!-- Ojo derecho inclinado con brillo doble -->
+            <ellipse cx="72" cy="42" rx="5.5" ry="6" transform="rotate(12 72 42)" fill="#4a1d2f" />
+            <circle cx="70.2" cy="39.5" r="2.2" fill="#ffffff" />
+            <circle cx="74.5" cy="43.5" r="1.1" fill="#ffffff" />
+
+            <!-- Líneas de esfuerzo bajo los ojos -->
+            <path d="M43 49 Q47 47.5 51 49" stroke="#6e2b44" stroke-width="1.4" stroke-linecap="round" fill="none" />
+            <path d="M69 49 Q73 47.5 77 49" stroke="#6e2b44" stroke-width="1.4" stroke-linecap="round" fill="none" />
+
+            <!-- Hocico rosado brillante -->
+            <ellipse cx="60" cy="46.5" rx="6.5" ry="4.5" fill="#f07898" stroke="#6e2b44" stroke-width="1.8" />
+            <ellipse cx="57.7" cy="46.5" rx="1.2" ry="1.8" fill="#6e2b44" />
+            <ellipse cx="62.3" cy="46.5" rx="1.2" ry="1.8" fill="#6e2b44" />
+
+            <!-- Boquita de esfuerzo -->
+            <path d="M55.5 54 Q60 51.5 64.5 54" stroke="#6e2b44" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          </g>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE VISTAS
+    // =========================================================================
+    function renderHeader() {
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        const active = btn.dataset.profile === state.activeProfile;
+        if (active) {
+          btn.className = 'profile-btn rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black shadow transition';
+        } else {
+          btn.className = 'profile-btn rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-400 transition hover:text-zinc-200';
+        }
+      });
+
+      const stats = getProfileStats(state.activeProfile);
+      const lvl = getLevelInfo(stats.totalPts);
+      const dayStats = getDayStats(state.activeProfile, state.selectedDay);
+      const pct = dayStats.totalPts > 0 ? Math.round((dayStats.earnedPts / dayStats.totalPts) * 100) : 0;
+      const dayName = (DAYS.find(d => d.key === state.selectedDay) || { name: 'Hoy' }).name;
+
+      document.getElementById('hdrLevelBadge').innerHTML = `
+        <span class="h-1.5 w-1.5 rounded-full ${state.activeProfile === 'yoanela' ? 'bg-purple-400' : 'bg-blue-400'}"></span>
+        Nivel ${lvl.level}
+      `;
+      document.getElementById('hdrStreakBadge').textContent = `🔥 ${stats.streak} ${stats.streak === 1 ? 'día' : 'días'}`;
+
+      const penaltyBadge = document.getElementById('hdrPenaltyBadge');
+      if (stats.hasPenalty) {
+        penaltyBadge.classList.remove('hidden');
+        penaltyBadge.textContent = `-${stats.penalty} pts penalización`;
+      } else {
+        penaltyBadge.classList.add('hidden');
+      }
+
+      document.getElementById('hdrTotalPts').textContent = stats.totalPts.toLocaleString('es-PE');
+      document.getElementById('hdrDayLabel').textContent = `${dayName}: ${dayStats.earnedPts} / ${dayStats.totalPts} pts`;
+      document.getElementById('hdrDayPct').textContent = `${pct}%`;
+      document.getElementById('hdrDayBar').style.width = `${pct}%`;
+    }
+
+    function renderDaySelector() {
+      const container = document.getElementById('daySelector');
+      const todayKey = getTodayKey();
+
+      container.innerHTML = DAYS.map(d => {
+        const selected = d.key === state.selectedDay;
+        const isToday = d.key === todayKey;
+        const st = getDayStats(state.activeProfile, d.key);
+        const pct = st.totalCount > 0 ? Math.round((st.doneCount / st.totalCount) * 100) : 0;
+
+        return `
+          <button type="button" data-day="${d.key}" class="day-pill flex flex-col items-center justify-center rounded-xl border py-2 transition active:scale-95 ${
+            selected ? 'border-white/20 bg-bgElevated text-white' : 'border-borderSubtle bg-bgCard text-zinc-400 hover:text-zinc-200'
+          }">
+            <span class="text-[11px] font-bold">${d.short}</span>
+            <span class="mt-1 h-1 w-4 overflow-hidden rounded-full bg-black/50">
+              <span class="block h-full rounded-full ${selected ? 'bg-emerald-400' : 'bg-zinc-600'}" style="width: ${pct}%"></span>
+            </span>
+            <span class="mt-1 h-1 w-1 rounded-full ${isToday ? 'bg-emerald-400' : 'bg-transparent'}"></span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.day-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDay = btn.dataset.day;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderHoy() {
+      const dayObj = DAYS.find(d => d.key === state.selectedDay) || DAYS[0];
+      const dayStats = getDayStats(state.activeProfile, state.selectedDay);
+      const allTasks = getTasks(state.activeProfile, state.selectedDay);
+      const tasks = state.showBaseRoutine ? allTasks : allTasks.filter(t => !t.isBase);
+
+      document.getElementById('selectedDayTitle').textContent = dayObj.name;
+      document.getElementById('activeProfileChip').textContent = state.activeProfile === 'brandon' ? 'Brandon' : 'Yoanela';
+      document.getElementById('selectedDaySub').textContent = `${dayStats.doneCount} de ${dayStats.totalCount} completadas · ${dayStats.earnedPts} pts`;
+
+      document.getElementById('toggleBaseText').textContent = state.showBaseRoutine ? 'Todo visible' : 'Solo clave';
+      document.getElementById('toggleBaseDot').className = `h-2 w-2 rounded-full ${state.showBaseRoutine ? 'bg-emerald-400' : 'bg-purple-400'}`;
+
+      renderPiggyMascot();
+
+      const list = document.getElementById('dayTaskList');
+      list.innerHTML = tasks.map(t => {
+        const done = isTaskDone(state.activeProfile, state.selectedDay, t.id);
+        const cat = CATEGORIES[t.category] || CATEGORIES.Base;
+        const isExtra = String(t.id).startsWith('extra_');
+
+        const transportHtml = t.hasTransportOptions ? `
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            ${TRANSPORT_OPTIONS.map(opt => {
+              const active = t.selectedTransportKey === opt.key;
+              return `
+                <button type="button" data-transport-key="${opt.key}" class="rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
+                  active
+                    ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
+                    : 'border-borderSubtle bg-bgElevated text-zinc-400 hover:text-zinc-200'
+                }">
+                  ${opt.label} <span class="opacity-80">+${opt.points}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const breakfastHtml = t.hasBreakfastOptions ? `
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            ${BREAKFAST_OPTIONS.map(opt => {
+              const active = t.selectedBreakfastKey === opt.key;
+              return `
+                <button type="button" data-breakfast-key="${opt.key}" class="rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
+                  active
+                    ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
+                    : 'border-borderSubtle bg-bgElevated text-zinc-400 hover:text-zinc-200'
+                }">
+                  ${opt.label} <span class="opacity-80">+${opt.points}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const swapHtml = (t.swappable && state.activeProfile === 'yoanela') ? `
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            ${YOANELA_PROJECT_OPTIONS.map(opt => {
+              const active = t.title === opt;
+              return `
+                <button type="button" data-swap-slot="${t.slot}" data-swap-title="${opt}" class="rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
+                  active
+                    ? 'border-orange-500/50 bg-orange-500/20 text-orange-200'
+                    : 'border-borderSubtle bg-bgElevated text-zinc-400 hover:text-zinc-200'
+                }">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div
+            data-task-id="${t.id}"
+            class="task-card relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border py-3.5 pl-4 pr-3.5 ${
+              done ? 'border-zinc-800/70 bg-zinc-900/50 opacity-75' : 'border-zinc-800 bg-zinc-900/90'
+            }"
+          >
+            <div class="absolute bottom-2.5 left-0 top-2.5 w-1.5 rounded-r-full" style="background-color: ${cat.color}; ${done ? `box-shadow: 0 0 10px ${cat.color};` : ''}"></div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="text-[11px] font-medium tabular-nums ${done ? 'text-zinc-500' : 'text-zinc-400'}">${t.time}</span>
+                <span class="rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide" style="color: ${cat.color}; background-color: ${cat.bg};">${t.category}</span>
+                <span class="text-[11px] font-semibold ${done ? 'text-emerald-400' : 'text-zinc-400'}">+${t.points} pts</span>
+              </div>
+              <div class="mt-0.5 text-sm font-medium ${done ? 'text-zinc-500 line-through' : 'text-zinc-100'}">${t.title}</div>
+              ${transportHtml}
+              ${breakfastHtml}
+              ${swapHtml}
+            </div>
+
+            ${isExtra ? `
+              <button type="button" data-del-extra="${t.id}" class="shrink-0 rounded-lg p-1.5 text-zinc-500 hover:bg-rose-500/15 hover:text-rose-400" title="Eliminar">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            ` : ''}
+
+            <button
+              type="button"
+              aria-label="Marcar actividad"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
+                done
+                  ? 'border-emerald-400 bg-emerald-500 text-black'
+                  : 'border-zinc-600 bg-bgElevated hover:border-zinc-400'
+              }"
+            >
+              ${done ? `<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Eventos en tarjetas
+      list.querySelectorAll('.task-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const tBtn = e.target.closest('[data-transport-key]');
+          if (tBtn) {
+            e.stopPropagation();
+            const key = tBtn.dataset.transportKey;
+            const opt = TRANSPORT_OPTIONS.find(o => o.key === key);
+            const p = state.profiles[state.activeProfile];
+            if (!p.transportChoices) p.transportChoices = {};
+            p.transportChoices[state.selectedDay] = key;
+            saveState();
+            renderAll();
+            if (opt) showToast(`Transporte: ${opt.label} (+${opt.points} pts)`);
+            return;
+          }
+
+          const bBtn = e.target.closest('[data-breakfast-key]');
+          if (bBtn) {
+            e.stopPropagation();
+            const key = bBtn.dataset.breakfastKey;
+            const opt = BREAKFAST_OPTIONS.find(o => o.key === key);
+            const p = state.profiles[state.activeProfile];
+            if (!p.breakfastChoices) p.breakfastChoices = {};
+            p.breakfastChoices[state.selectedDay] = key;
+            saveState();
+            renderAll();
+            if (opt) showToast(`${opt.label} (+${opt.points} pts)`);
+            return;
+          }
+
+          const sBtn = e.target.closest('[data-swap-slot]');
+          if (sBtn) {
+            e.stopPropagation();
+            state.profiles.yoanela.customProjectTitles[sBtn.dataset.swapSlot] = sBtn.dataset.swapTitle;
+            saveState();
+            renderAll();
+            showToast(`Actualizado: ${sBtn.dataset.swapTitle}`);
+            return;
+          }
+
+          const dBtn = e.target.closest('[data-del-extra]');
+          if (dBtn) {
+            e.stopPropagation();
+            const id = dBtn.dataset.delExtra;
+            const p = state.profiles[state.activeProfile];
+            p.extras[state.selectedDay] = (p.extras[state.selectedDay] || []).filter(x => x.id !== id);
+            if (p.completed[state.selectedDay]) delete p.completed[state.selectedDay][id];
+            saveState();
+            renderAll();
+            showToast('Actividad eliminada');
+            return;
+          }
+
+          const taskId = card.dataset.taskId;
+          const p = state.profiles[state.activeProfile];
+          if (!p.completed[state.selectedDay]) p.completed[state.selectedDay] = {};
+          const wasDone = Boolean(p.completed[state.selectedDay][taskId]);
+
+          if (wasDone) {
+            delete p.completed[state.selectedDay][taskId];
+          } else {
+            p.completed[state.selectedDay][taskId] = true;
+            const tObj = tasks.find(x => x.id === taskId);
+            if (tObj) popPoints(card, tObj.points);
+          }
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderSemana() {
+      const stats = getProfileStats(state.activeProfile);
+      const pName = state.activeProfile === 'brandon' ? 'Brandon' : 'Yoanela';
+      document.getElementById('weekSub').textContent = `Resumen de ${pName} · toca un día para editar`;
+      document.getElementById('weekTotalChip').textContent = `${stats.totalPts.toLocaleString('es-PE')} / ${stats.possiblePts.toLocaleString('es-PE')} pts`;
+
+      const banner = document.getElementById('weekPenaltyBanner');
+      if (stats.hasPenalty) {
+        banner.className = 'rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200';
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-rose-300">Penalización aplicada: -50 pts por 2+ pendientes</div>
+              <div class="mt-0.5 text-[11px] text-rose-200/80">${stats.completedTasks} de ${stats.totalTasks} completadas · ${stats.missedTasks} sin cumplir</div>
+            </div>
+            <div class="text-right tabular-nums">
+              <div class="text-[11px] text-zinc-300">Bruto: ${stats.rawPts} pts</div>
+              <div class="font-bold text-white">Neto: ${stats.totalPts} pts</div>
+            </div>
+          </div>
+        `;
+      } else {
+        banner.className = 'rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200';
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-emerald-300">Al día · sin penalización semanal</div>
+              <div class="mt-0.5 text-[11px] text-emerald-200/80">${stats.completedTasks} de ${stats.totalTasks} completadas · ${stats.missedTasks} pendiente</div>
+            </div>
+            <div class="text-right font-bold tabular-nums text-white">Neto: ${stats.totalPts} pts</div>
+          </div>
+        `;
+      }
+
+      const todayKey = getTodayKey();
+      const container = document.getElementById('weekList');
+      container.innerHTML = DAYS.map(d => {
+        const st = getDayStats(state.activeProfile, d.key);
+        const pct = st.totalCount > 0 ? Math.round((st.doneCount / st.totalCount) * 100) : 0;
+        const keyTasks = getTasks(state.activeProfile, d.key).filter(t => !t.isBase);
+
+        return `
+          <div data-jump-day="${d.key}" class="cursor-pointer rounded-2xl border bg-bgCard p-4 transition active:scale-[0.99] ${
+            d.key === todayKey ? 'border-emerald-500/40' : 'border-borderSubtle'
+          }">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">${d.name}</span>
+                ${d.key === todayKey ? `<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Hoy</span>` : ''}
+              </div>
+              <span class="text-xs font-bold tabular-nums text-emerald-400">${st.earnedPts} pts</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-[11px] text-zinc-400">
+              <span>${st.doneCount} / ${st.totalCount} completadas</span>
+              <span class="tabular-nums">${pct}%</span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-bgElevated">
+              <div class="progress-fill h-full rounded-full bg-emerald-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="mt-3 space-y-1.5 border-t border-borderSubtle pt-2.5">
+              ${keyTasks.map(t => {
+                const cat = CATEGORIES[t.category] || CATEGORIES.Base;
+                const done = isTaskDone(state.activeProfile, d.key, t.id);
+                return `
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="h-3 w-1 shrink-0 rounded-full" style="background-color: ${cat.color};"></span>
+                    <span class="truncate ${done ? 'text-zinc-500 line-through' : 'text-zinc-300'}">${t.title}</span>
+                    <span class="ml-auto shrink-0 text-[10px] tabular-nums text-zinc-500">${t.time}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-jump-day]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.selectedDay = el.dataset.jumpDay;
+          state.activeTab = 'hoy';
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderPareja() {
+      const b = getProfileStats('brandon');
+      const y = getProfileStats('yoanela');
+      const combined = b.totalPts + y.totalPts;
+      const bPct = b.possiblePts > 0 ? Math.round((b.totalPts / b.possiblePts) * 100) : 0;
+      const yPct = y.possiblePts > 0 ? Math.round((y.totalPts / y.possiblePts) * 100) : 0;
+
+      document.getElementById('cplCombinedBadge').textContent = `${combined.toLocaleString('es-PE')} pts juntos`;
+
+      document.getElementById('cplBrandonPts').textContent = b.totalPts.toLocaleString('es-PE');
+      document.getElementById('cplBrandonStreak').textContent = `🔥 ${b.streak}d`;
+      document.getElementById('cplBrandonPct').textContent = `${bPct}% de la semana`;
+      const cplBPen = document.getElementById('cplBrandonPenalty');
+      cplBPen.className = b.hasPenalty ? 'mt-1.5 text-[10px] font-semibold text-rose-300' : 'mt-1.5 text-[10px] font-semibold text-emerald-400';
+      cplBPen.textContent = b.hasPenalty ? `-50 pts (${b.missedTasks} pendientes)` : 'Al día · sin penalización';
+      document.getElementById('cplBrandonBar').style.width = `${bPct}%`;
+
+      document.getElementById('cplYoanelaPts').textContent = y.totalPts.toLocaleString('es-PE');
+      document.getElementById('cplYoanelaStreak').textContent = `🔥 ${y.streak}d`;
+      document.getElementById('cplYoanelaPct').textContent = `${yPct}% de la semana`;
+      const cplYPen = document.getElementById('cplYoanelaPenalty');
+      cplYPen.className = y.hasPenalty ? 'mt-1.5 text-[10px] font-semibold text-rose-300' : 'mt-1.5 text-[10px] font-semibold text-emerald-400';
+      cplYPen.textContent = y.hasPenalty ? `-50 pts (${y.missedTasks} pendientes)` : 'Al día · sin penalización';
+      document.getElementById('cplYoanelaBar').style.width = `${yPct}%`;
+
+      const maxDayPts = Math.max(
+        100,
+        ...DAYS.map(d => Math.max(getDayStats('brandon', d.key).earnedPts, getDayStats('yoanela', d.key).earnedPts))
+      );
+
+      document.getElementById('cplDailyChart').innerHTML = DAYS.map(d => {
+        const bp = getDayStats('brandon', d.key).earnedPts;
+        const yp = getDayStats('yoanela', d.key).earnedPts;
+        const bh = Math.max(6, Math.round((bp / maxDayPts) * 84));
+        const yh = Math.max(6, Math.round((yp / maxDayPts) * 84));
+        return `
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="flex h-20 items-end gap-1">
+              <div class="w-2.5 rounded-t bg-blue-500 transition-all" style="height: ${bh}%" title="Brandon: ${bp} pts"></div>
+              <div class="w-2.5 rounded-t bg-purple-500 transition-all" style="height: ${yh}%" title="Yoanela: ${yp} pts"></div>
+            </div>
+            <span class="text-[10px] font-semibold text-zinc-400">${d.short}</span>
+          </div>
+        `;
+      }).join('');
+
+      const todayKey = getTodayKey();
+      const todayName = (DAYS.find(d => d.key === todayKey) || { name: 'Hoy' }).name;
+      document.getElementById('cplPendingDayLabel').textContent = `Actividades clave pendientes de ${todayName}`;
+
+      const fillPending = (profileKey, countId, listId) => {
+        const pending = getTasks(profileKey, todayKey).filter(t => !t.isBase && !isTaskDone(profileKey, todayKey, t.id));
+        document.getElementById(countId).textContent = `${pending.length} pendientes`;
+        const el = document.getElementById(listId);
+        if (pending.length === 0) {
+          el.innerHTML = `<div class="text-xs font-medium text-emerald-400">¡Todo lo clave completado hoy! 🎉</div>`;
+          return;
+        }
+        el.innerHTML = pending.map(t => {
+          const cat = CATEGORIES[t.category] || CATEGORIES.Base;
+          return `
+            <div class="flex items-center gap-2 text-xs">
+              <span class="h-3 w-1 shrink-0 rounded-full" style="background-color: ${cat.color};"></span>
+              <span class="truncate text-zinc-200">${t.title}</span>
+              <span class="ml-auto shrink-0 text-[10px] tabular-nums text-zinc-400">${t.time}</span>
+            </div>
+          `;
+        }).join('');
+      };
+
+      fillPending('yoanela', 'yoanelaPendingCount', 'yoanelaPendingList');
+      fillPending('brandon', 'brandonPendingCount', 'brandonPendingList');
+    }
+
+    function renderRewardItems(containerId, rewards, currentPts, claimedMap, dataAttr) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = rewards.map(r => {
+        const unlocked = currentPts >= r.points;
+        const claimed = Boolean(claimedMap[r.id]);
+        const pct = Math.min(100, Math.round((currentPts / r.points) * 100));
+
+        return `
+          <div class="rounded-xl border p-3 ${unlocked ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-borderSubtle bg-bgElevated/40'}">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-borderSubtle bg-bgElevated text-lg">${r.icon}</div>
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-semibold text-white">${r.title}</div>
+                  <div class="text-[11px] text-zinc-400">${r.desc}</div>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${claimed ? `
+                  <span class="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[10px] font-bold text-emerald-300">Reclamado</span>
+                ` : unlocked ? `
+                  <button type="button" ${dataAttr}="${r.id}" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-black hover:bg-emerald-400">Reclamar</button>
+                ` : `
+                  <span class="text-xs font-semibold tabular-nums text-zinc-400">${pct}%</span>
+                `}
+              </div>
+            </div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bgBase">
+              <div class="progress-fill h-full rounded-full ${unlocked ? 'bg-emerald-400' : 'bg-zinc-600'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProgreso() {
+      const pKey = state.activeProfile;
+      const pName = pKey === 'brandon' ? 'Brandon' : 'Yoanela';
+      const stats = getProfileStats(pKey);
+      const lvl = getLevelInfo(stats.totalPts);
+      const span = Math.max(1, lvl.max - lvl.min);
+      const pct = Math.min(100, Math.round(((stats.totalPts - lvl.min) / span) * 100));
+
+      document.getElementById('progProfileLabel').textContent = `Progreso de ${pName}`;
+      document.getElementById('resetTargetName').textContent = pName;
+      document.getElementById('progLevelTitle').textContent = `Nivel ${lvl.level}: ${lvl.name}`;
+      document.getElementById('progLevelText').textContent = `${stats.totalPts.toLocaleString('es-PE')} / ${lvl.max.toLocaleString('es-PE')} pts`;
+      document.getElementById('progLevelPct').textContent = `${pct}%`;
+      document.getElementById('progLevelBar').style.width = `${pct}%`;
+
+      document.getElementById('progPointsBreakdown').innerHTML = `
+        <div class="flex items-center justify-between text-zinc-300">
+          <span>Puntos ganados (bruto)</span>
+          <span class="font-semibold tabular-nums">${stats.rawPts.toLocaleString('es-PE')} pts</span>
+        </div>
+        <div class="flex items-center justify-between ${stats.hasPenalty ? 'text-rose-300' : 'text-emerald-400'}">
+          <span>Regla semanal (${stats.missedTasks} sin cumplir)</span>
+          <span class="font-semibold tabular-nums">${stats.hasPenalty ? '-50 pts' : 'Al día (0 pts)'}</span>
+        </div>
+        <div class="flex items-center justify-between border-t border-borderSubtle pt-2 text-sm font-bold text-white">
+          <span>Total neto aplicado a recompensas</span>
+          <span class="tabular-nums">${stats.totalPts.toLocaleString('es-PE')} pts</span>
+        </div>
+      `;
+
+      const maxCat = Math.max(50, ...Object.values(stats.byCategory));
+      document.getElementById('categoryBreakdown').innerHTML = Object.entries(CATEGORIES).map(([k, cat]) => {
+        const val = stats.byCategory[k] || 0;
+        const w = Math.round((val / maxCat) * 100);
+        return `
+          <div>
+            <div class="mb-1 flex items-center justify-between text-xs">
+              <span class="font-medium text-zinc-300">${cat.label}</span>
+              <span class="font-bold tabular-nums text-white">${val} pts</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-bgElevated">
+              <div class="progress-fill h-full rounded-full" style="width: ${w}%; background-color: ${cat.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('personalRewardName').textContent = pName;
+      document.getElementById('personalRewardPts').textContent = `${stats.totalPts.toLocaleString('es-PE')} pts`;
+      const pClaimed = state.profiles[pKey].claimedPersonalRewards || {};
+      renderRewardItems('personalRewardsList', PERSONAL_REWARDS, stats.totalPts, pClaimed, 'data-claim-personal');
+
+      document.querySelectorAll('[data-claim-personal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.profiles[pKey].claimedPersonalRewards) state.profiles[pKey].claimedPersonalRewards = {};
+          state.profiles[pKey].claimedPersonalRewards[btn.dataset.claimPersonal] = true;
+          saveState();
+          renderProgreso();
+          showToast('¡Recompensa personal reclamada!');
+        });
+      });
+
+      const combined = getProfileStats('brandon').totalPts + getProfileStats('yoanela').totalPts;
+      document.getElementById('coupleRewardPts').textContent = `${combined.toLocaleString('es-PE')} pts`;
+      renderRewardItems('coupleRewardsList', COUPLE_REWARDS, combined, state.claimedCoupleRewards || {}, 'data-claim-couple');
+
+      document.querySelectorAll('[data-claim-couple]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.claimedCoupleRewards) state.claimedCoupleRewards = {};
+          state.claimedCoupleRewards[btn.dataset.claimCouple] = true;
+          saveState();
+          renderProgreso();
+          showToast('¡Recompensa en pareja reclamada!');
+        });
+      });
+    }
+
+    function renderTabs() {
+      ['hoy', 'semana', 'pareja', 'progreso'].forEach(tab => {
+        document.getElementById(`tab-${tab}`).classList.toggle('hidden', state.activeTab !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-emerald-400', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderTabs();
+      renderDaySelector();
+      renderHoy();
+      renderSemana();
+      renderPareja();
+      renderProgreso();
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN Y EVENTOS GLOBALES
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeProfile = btn.dataset.profile;
+          saveState();
+          renderAll();
+          showToast(`Perfil activo: ${btn.dataset.profile === 'brandon' ? 'Brandon' : 'Yoanela'}`);
+        });
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderTabs();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('toggleBaseBtn').addEventListener('click', () => {
+        state.showBaseRoutine = !state.showBaseRoutine;
+        saveState();
+        renderHoy();
+      });
+
+      document.getElementById('clearDayBtn').addEventListener('click', () => {
+        const pName = state.activeProfile === 'brandon' ? 'Brandon' : 'Yoanela';
+        const dName = (DAYS.find(d => d.key === state.selectedDay) || { name: 'hoy' }).name;
+        openConfirm(
+          `¿Desmarcar ${dName}?`,
+          `Se reiniciarán las marcas y puntos de ${pName} para ${dName}.`,
+          () => {
+            state.profiles[state.activeProfile].completed[state.selectedDay] = {};
+            saveState();
+            renderAll();
+            showToast(`${dName} desmarcado`);
+          }
+        );
+      });
+
+      document.getElementById('resetProfileBtn').addEventListener('click', () => {
+        const pName = state.activeProfile === 'brandon' ? 'Brandon' : 'Yoanela';
+        openConfirm(
+          `¿Reiniciar semana de ${pName}?`,
+          `Se borrarán las marcas completadas de lunes a domingo de ${pName}.`,
+          () => {
+            state.profiles[state.activeProfile].completed = {};
+            saveState();
+            renderAll();
+            showToast(`Semana de ${pName} reiniciada`);
+          }
+        );
+      });
+
+      document.getElementById('copyWhatsAppBtn').addEventListener('click', () => {
+        const todayKey = getTodayKey();
+        const todayName = (DAYS.find(d => d.key === todayKey) || { name: 'Hoy' }).name;
+        const b = getProfileStats('brandon');
+        const y = getProfileStats('yoanela');
+        const bPend = getTasks('brandon', todayKey).filter(t => !t.isBase && !isTaskDone('brandon', todayKey, t.id)).map(t => `• ${t.title} (${t.time})`);
+        const yPend = getTasks('yoanela', todayKey).filter(t => !t.isBase && !isTaskDone('yoanela', todayKey, t.id)).map(t => `• ${t.title} (${t.time})`);
+        const bPenTxt = b.hasPenalty ? `⚠️ -50 pts (${b.missedTasks} pend.)` : '✅ Al día';
+        const yPenTxt = y.hasPenalty ? `⚠️ -50 pts (${y.missedTasks} pend.)` : '✅ Al día';
+
+        const msg = [
+          `📊 *Rutina & Puntos — ${todayName}*`,
+          `• Brandon: *${b.totalPts} pts* neto (${bPenTxt} · 🔥 ${b.streak}d)`,
+          `• Yoanela: *${y.totalPts} pts* neto (${yPenTxt} · 🔥 ${y.streak}d)`,
+          `• Juntos: *${b.totalPts + y.totalPts} pts*`,
+          ``,
+          `*Pendientes de Yoanela:*`,
+          yPend.length ? yPend.join('\n') : '✅ ¡Todo listo!',
+          ``,
+          `*Pendientes de Brandon:*`,
+          bPend.length ? bPend.join('\n') : '✅ ¡Todo listo!',
+        ].join('\n');
+
+        copyToClipboard(msg, 'Resumen copiado para WhatsApp');
+      });
+
+      const syncModal = document.getElementById('syncModal');
+      document.getElementById('openSyncModalBtn').addEventListener('click', () => {
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        document.getElementById('syncCodeArea').value = encoded;
+        syncModal.classList.remove('hidden');
+        syncModal.classList.add('flex');
+      });
+      document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
+        syncModal.classList.add('hidden');
+        syncModal.classList.remove('flex');
+      });
+      document.getElementById('exportCodeBtn').addEventListener('click', () => {
+        const code = document.getElementById('syncCodeArea').value.trim();
+        copyToClipboard(code, 'Código copiado');
+      });
+      document.getElementById('importCodeBtn').addEventListener('click', () => {
+        const raw = document.getElementById('syncCodeArea').value.trim();
+        if (!raw) {
+          showToast('Pega un código primero');
+          return;
+        }
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+          if (!decoded.profiles || !decoded.profiles.brandon || !decoded.profiles.yoanela) {
+            throw new Error('Formato inválido');
+          }
+          state = {
+            ...createDefaultState(),
+            ...decoded,
+            profiles: {
+              brandon: { ...emptyProfileState(), ...decoded.profiles.brandon },
+              yoanela: { ...emptyProfileState(), ...decoded.profiles.yoanela },
+            }
+          };
+          saveState();
+          syncModal.classList.add('hidden');
+          syncModal.classList.remove('flex');
+          renderAll();
+          showToast('¡Progreso importado!');
+        } catch (e) {
+          showToast('Código inválido. Verifica e intenta de nuevo.');
+        }
+      });
+
+      const addModal = document.getElementById('addTaskModal');
+      const closeAdd = () => {
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+        document.getElementById('addTaskForm').reset();
+      };
+      document.getElementById('openAddModalBtn').addEventListener('click', () => {
+        addModal.classList.remove('hidden');
+        addModal.classList.add('flex');
+        document.getElementById('extraTitle').focus();
+      });
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAdd);
+      document.getElementById('cancelAddModalBtn').addEventListener('click', closeAdd);
+      document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('extraTitle').value.trim();
+        const time = document.getElementById('extraTime').value.trim() || 'Extra';
+        const points = Math.max(5, Math.min(100, parseInt(document.getElementById('extraPoints').value, 10) || 20));
+        const category = document.getElementById('extraCategory').value;
+        if (!title) return;
+
+        const p = state.profiles[state.activeProfile];
+        if (!p.extras[state.selectedDay]) p.extras[state.selectedDay] = [];
+        p.extras[state.selectedDay].push({
+          id: 'extra_' + Date.now(),
+          time,
+          title,
+          category,
+          points,
+          isBase: false
+        });
+
+        saveState();
+        closeAdd();
+        renderAll();
+        showToast('Actividad agregada');
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmAcceptBtn').addEventListener('click', () => {
+        if (typeof confirmCb === 'function') confirmCb();
+        closeConfirm();
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
